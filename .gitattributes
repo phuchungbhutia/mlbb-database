@@ -1,0 +1,4 @@
+# Deterministic line endings on every platform: the data scripts write LF,
+# so checkouts must too — otherwise `core.autocrlf=true` (Windows default)
+# makes regenerated data/*.json look permanently modified.
+* text=auto eol=lf
