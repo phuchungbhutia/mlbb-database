@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const OUT_DIR = './data';
+// Anchor at the repo root (parent of scripts/) so the parser works from
+// any CWD, not only the repo root (previously './data' + bare MD filenames).
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT_DIR = path.join(ROOT_DIR, 'data');
 if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 
 function parseMarkdownTable(markdown, headerMatch) {
@@ -91,7 +95,7 @@ function parseHeroBuilds(markdown) {
 }
 
 // 1. Parse heroes & match builds
-const heroMd = fs.readFileSync('MLBB_Hero_Database.md', 'utf-8');
+const heroMd = fs.readFileSync(path.join(ROOT_DIR, 'MLBB_Hero_Database.md'), 'utf-8');
 const heroes = parseMarkdownTable(heroMd, '## Hero Master Index');
 const builds = parseHeroBuilds(heroMd);
 
@@ -105,7 +109,7 @@ heroes.forEach(h => {
 fs.writeFileSync(path.join(OUT_DIR, 'heroes.json'), JSON.stringify(heroes, null, 2));
 
 // 2. Parse game equipment, emblems, and spells
-const gameMd = fs.readFileSync('MLBB_Game_Data.md', 'utf-8');
+const gameMd = fs.readFileSync(path.join(ROOT_DIR, 'MLBB_Game_Data.md'), 'utf-8');
 const physicalItems = parseMarkdownTable(gameMd, '### Physical Attack Equipment');
 const magicItems = parseMarkdownTable(gameMd, '### Magic Equipment');
 const defenseItems = parseMarkdownTable(gameMd, '### Defense Equipment');

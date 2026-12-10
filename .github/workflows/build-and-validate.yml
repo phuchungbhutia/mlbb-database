@@ -17,9 +17,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
 
       - name: Generate JSON from Markdown
-        run: node scripts/parse-markdown.mjs
+        run: npm run parse
 
       - name: Run Schema Validation
-        run: node scripts/validate-data.mjs
+        run: npm run test
+
+      - name: Build Documentation Site
+        run: npm run docs:build

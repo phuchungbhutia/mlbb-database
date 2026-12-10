@@ -1,4 +1,10 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Anchor at the repo root so the generated markdown lands in the repo
+// regardless of the caller's CWD.
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const allHeroes = [
   // Tanks
@@ -183,5 +189,5 @@ format: "Markdown"
 `;
 
 const fullDoc = header + table + profiles;
-fs.writeFileSync('MLBB_Hero_Database.md', fullDoc, 'utf-8');
+fs.writeFileSync(path.join(ROOT_DIR, 'MLBB_Hero_Database.md'), fullDoc, 'utf-8');
 console.log(`✔ Successfully generated MLBB_Hero_Database.md with ${allHeroes.length} heroes.`);

@@ -2,3 +2,9 @@ node_modules/
 .DS_Store
 *.log
 dist/
+# VitePress build/cache output (config + components under docs/.vitepress/ stay tracked)
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+.env
+.env.*
+!.env.example

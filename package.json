@@ -1,7 +1,16 @@
 {
   "name": "mlbb-database",
   "version": "1.0.0",
-  "description": "Structured MLBB Hero and Game Mechanics Markdown Database",
+  "description": "A deterministic, machine-readable MLBB game knowledge base and live static documentation engine.",
+  "homepage": "https://phuchungbhutia.github.io/mlbb-database/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phuchungbhutia/mlbb-database.git"
+  },
+  "author": "phuchungbhutia",
+  "engines": {
+    "node": ">=18"
+  },
   "type": "module",
   "scripts": {
     "parse": "node scripts/parse-markdown.mjs",
