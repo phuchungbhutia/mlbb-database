@@ -167,6 +167,7 @@ server: "Original Server"
 patch: "2.1.95a"
 last_updated: "2026-09-04"
 format: "Markdown"
+
 ---
 
 # MLBB Hero Database
