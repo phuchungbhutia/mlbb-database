@@ -339,3 +339,66 @@ VitePress registers progressive service workers and caches static route payloads
 ```powershell
 curl.exe -I [https://phuchungbhutia.github.io/mlbb-database/](https://phuchungbhutia.github.io/mlbb-database/)
 ```
+
+---
+
+## 10. Data Scripts Only Worked From the Repo Root
+
+### Symptom
+
+Running `node scripts/parse-markdown.mjs`, `node scripts/validate-data.mjs`, or `node scripts/populate-all-heroes.mjs` from any directory other than the repo root fails with `ENOENT: no such file or directory, open 'MLBB_Hero_Database.md'` (or `data/heroes.json`).
+
+### Root Cause
+
+The scripts used bare relative paths (`'./data'`, `'MLBB_Hero_Database.md'`, `'data/heroes.json'`) resolved against the caller's current working directory, not the repo location.
+
+### Resolution
+
+All three scripts now anchor paths at the repo root via `import.meta.url`:
+
+```js
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+```
+
+and join inputs/outputs with `path.join(ROOT_DIR, …)`. They can be invoked from any CWD; `npm run parse` / `npm test` from the repo root are unchanged. Verified 2026-12-10: foreign-CWD parse + validate pass, and parsing the committed Markdown reproduces `data/*.json` and `MLBB_Hero_Database.md` byte-identically (113 heroes / 29 equipment / 10 spells / 7 emblems).
+
+---
+
+## 11. VitePress Cache Committed to Git
+
+### Symptom
+
+The repository contained committed build artifacts under `docs/.vitepress/cache/deps/` (~3.5 MB of generated VitePress dependency bundles), which churn on every local docs run and bloat clones.
+
+### Root Cause
+
+`.gitignore` covered `node_modules/` and `dist/` but not the VitePress cache output that lives under `docs/.vitepress/cache/` (VitePress writes dev-dependency bundles there, not to a top-level `dist/`).
+
+### Resolution
+
+```text
+# VitePress build/cache output (config + components under docs/.vitepress/ stay tracked)
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+.env
+.env.*
+!.env.example
+```
+
+then untrack with `git rm -r --cached docs/.vitepress/cache`. Config (`docs/.vitepress/config.mjs`) and components (`docs/.vitepress/components/`) remain tracked. Note the CI `docs:build` step previously never ran, so this cache was also masking potential build failures that only surfaced on local runs.
+
+---
+
+## 12. CI "Build and Validate" Never Installed Dependencies or Built the Site
+
+### Symptom
+
+`.github/workflows/build-and-validate.yml` passed while never building the documentation site — a broken VitePress build would only fail in the separate Pages workflow (or locally).
+
+### Root Cause
+
+The workflow ran `node scripts/parse-markdown.mjs` and `node scripts/validate-data.mjs` directly with no `npm ci` step. Those scripts are Node-stdlib-only so they happened to pass, but the VitePress build (`npm run docs:build`) was never exercised in the validation workflow.
+
+### Resolution
+
+The workflow now mirrors the Pages pipeline: `actions/setup-node` with `cache: npm`, `npm ci`, `npm run parse`, `npm run test`, and `npm run docs:build`. Both workflows were verified green on push (2026-12-10).
